@@ -18,10 +18,13 @@
 #include <sys/wait.h>
 
 #include "config.h"
-#include "amalloc.h"
 #include "pgm_options.h"
 #include "tags.h"
 #include "gethopt.h"
+
+#ifdef USE_AMALLOC
+extern void adump();
+#endif
 
 #if HAVE_LIBGEN_H
 #include <libgen.h>
@@ -92,8 +95,11 @@ anchor_format(char *input, void *ctx)
     for ( j=i=0; i < size; i++ ) {
 	if (isalnum(input[i]) || strchr("-_+", input[i]) )
 	    ret[j++] = input[i];
-	else if ( input[i] == ' ' )
+	else if ( input[i] == ' ' ) {
 	    ret[j++] = '-';
+	    while ( (i < size-1) && (input[i+1] == ' ') )
+		++i;
+	}
     }
     ret[j++] = 0;
 
@@ -373,6 +379,10 @@ main(int argc, char **argv)
 	mkd_cleanup(doc);
     }
     mkd_free_flags(flags);
+
+#ifdef USE_AMALLOC
     adump();
+#endif
+
     exit( (rc == 0) ? 0 : errno );
 }
