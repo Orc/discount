@@ -1,0 +1,72 @@
+# Before you report a bug
+
+
+Discount tries to adhere to the actual [markdown] specification and
+not the incompatibilities that other derivatives have introduced.
+If you believe you have found a misparsing bug, please double check
+it against the reference implementation (you can use the [markdown
+dingus] at daring fireball to do this.)
+
+You are welcome to use "AI" to find buffer overruns or any of the other
+sorts of unpleasant behaviors the C programming language allows, but I
+do request that you have a human review the output before sending me the
+bug report.
+
+And of course do let me know if the code just won't compile on your
+machine!
+
+
+# What I need to see in a bug report
+
+
+1. What version of discount are you using (if you have access to the
+   command line `markdown` program, a `markdown -VV` will generate
+   what I need to see; and if you have the source the VERSION file holds
+   the version & and the config.cmd file --- generated when `configure.sh`
+   is run --- shows me what options you are using when you built the code.) 
+2. What OS are you running (with the OS version#); I can try to reproduce
+   the build environment on free Unix systems, but other environments
+   are difficult to impossible for me to actually test against and I will
+   most likely be asking you to do more testing for me.
+3. What, and this is really important, C compiler are you using and what
+   version of the C compiler.    The C standard has been becoming much
+   less permissive in recent years and there are plenty of places where
+   this can trip us up.
+4. What runtime options are you setting, if any, when you run the code.
+
+
+# A few common things that are regrettably not bugs
+
+*  "Commonmark doesn't do it like this"
+
+   ...  Commonmark is not markdown.  Oooh boy, it is so much not markdown.
+   And I'm sorry but discount is designed to be markdown compatible.
+   
+*  Apparently some of the markdown derivatives have changed the way lists
+   are parsed.    For example, I recently received a bug report where a list
+   was filled with nonindented horizontal rules, thus breaking the list into
+   a whole bunch of single item lists.
+
+   I'm not sure why these markdown derivatives decided this was a good idea,
+   but it is not.  It's not only ugly, but it goes against markdown syntax.
+
+*  "I started numbering my list at something other than 1, but discount output
+   starts the numbering at one nevertheless"
+
+   Yes, that's how markdown works, and I'm sorry.
+
+
+# Where should you report bugs?
+
+
+**Not on github!**  Github is a lovely code repository, but it uses
+"AI" all over the place and those the "AI" agents occasionally add
+me to their list of interested parties and will not take me off their
+mailing lists.   So these days I'm using github strictly as a code
+mirror.
+
+Instead, you will find my email address in the documentation;  please
+send your bug reports to me at that address.
+
+[markdown]:        <https://daringfireball.net/projects/markdown/syntax#list>
+[markdown dingus]: <https://daringfireball.net/projects/markdown/dingus>
