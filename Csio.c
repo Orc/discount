@@ -57,6 +57,7 @@ Csreparse(Cstring *iot, char *buf, int size, mkd_flag_t* flags)
 
     ___mkd_reparse(buf, size, flags, &f, 0);
     ___mkd_emblock(&f);
-    SUFFIX(*iot, T(f.out), S(f.out));
+    if (S(f.out) > 0)
+	SUFFIX(*iot, T(f.out), S(f.out));
     ___mkd_freemmiot(&f, 0);
 }

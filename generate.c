@@ -869,9 +869,10 @@ linkylinky(int image, MMIOT *f)
 		    S(key.tag) = S(name);
 		}
 
-		if ( ref = bsearch(&key, T(f->footnotes->note),
+		if ( S(f->footnotes->note) &&
+		     (ref = bsearch(&key, T(f->footnotes->note),
 					 S(f->footnotes->note),
-					 sizeof key, (stfu)__mkd_footsort) ) {
+					 sizeof key, (stfu)__mkd_footsort)) ) {
 		    if ( extra_footnote )
 			status = extra_linky(f,name,ref);
 		    else

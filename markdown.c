@@ -1579,7 +1579,8 @@ mkd_compile(Document *doc, mkd_flag_t* flags)
     mkd_initialize();
 
     doc->code = compile_document(T(doc->content), doc->ctx);
-    qsort(T(doc->ctx->footnotes->note), S(doc->ctx->footnotes->note),
+    if (S(doc->ctx->footnotes->note) > 1)
+	qsort(T(doc->ctx->footnotes->note), S(doc->ctx->footnotes->note),
 		        sizeof T(doc->ctx->footnotes->note)[0],
 			           (stfu)__mkd_footsort);
     memset(&doc->content, 0, sizeof doc->content);
