@@ -171,13 +171,22 @@ Qwrite(char *s, int size, MMIOT *f)
 static void
 Qprintf(MMIOT *f, char *fmt, ...)
 {
-    char bfr[80];
+    Cstring bfr;
+    int siz;
     va_list ptr;
 
-    va_start(ptr,fmt);
-    vsnprintf(bfr, sizeof bfr, fmt, ptr);
-    va_end(ptr);
-    Qstring(bfr, f);
+    CREATE(bfr);
+
+    do {
+	RESERVE(bfr, ALLOCATED(bfr)+100);
+	va_start(ptr,fmt);
+	siz = vsnprintf(T(bfr), ALLOCATED(bfr), fmt, ptr);
+	va_end(ptr);
+    } while ( siz > ALLOCATED(bfr) );
+
+    Qstring(T(bfr), f);
+
+    DELETE(bfr);
 }
 
 
