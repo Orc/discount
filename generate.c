@@ -181,15 +181,6 @@ Qprintf(MMIOT *f, char *fmt, ...)
 }
 
 
-/* Qanchor() prints out a suitable-for-id-tag version of a string
- */
-static void
-Qanchor(char *name, MMIOT *f)
-{
-    mkd_string_to_anchor(name, strlen(name), (mkd_sta_function_t)Qchar, f, 1, f);
-}
-
-
 /* Qem()
  */
 static void
@@ -1650,18 +1641,12 @@ printheader(Paragraph *pp, MMIOT *f)
 {
     if ( is_flag_set(&f->flags, MKD_IDANCHOR) ) {
 	Qprintf(f, "<h%d", pp->hnumber);
-	if ( pp->label && is_flag_set(&f->flags, MKD_TOC) && !is_flag_set(&f->flags, MKD_STRICT) ) {
-	    Qstring(" id=\"", f);
-	    Qanchor(pp->label, f);
-	    Qchar('"', f);
-	}
+	if ( S(pp->label) && is_flag_set(&f->flags, MKD_TOC) && !is_flag_set(&f->flags, MKD_STRICT) )
+	    Qprintf(f, " id=\"%s\"", T(pp->label));
 	Qchar('>', f);
     } else {
-	if ( pp->label && is_flag_set(&f->flags, MKD_TOC) && !is_flag_set(&f->flags, MKD_STRICT) ) {
-	    Qstring("<a name=\"", f);
-	    Qanchor(pp->label, f);
-	    Qstring("\"></a>\n", f);
-	}
+	if ( S(pp->label) && is_flag_set(&f->flags, MKD_TOC) && !is_flag_set(&f->flags, MKD_STRICT) )
+	    Qprintf(f, "<a name=\"%s\"></a>\n", T(pp->label));
 	Qprintf(f, "<h%d>", pp->hnumber);
     }
     push(T(pp->text->text), S(pp->text->text), f);

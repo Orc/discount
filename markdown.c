@@ -201,6 +201,10 @@ checkline(Line *l, mkd_flag_t *flags)
     for ( eol = S(l->text); eol > l->dle && isspace(T(l->text)[eol-1]); --eol )
 	;
 
+    /* fenced code collides with standard markdown's "you can fence a code fragment with as many
+     * backticks as you want" syntax, so we try to finesse it by forcing a code fence to be at least 3
+     * tildes or backticks
+     */
     if ( is_flag_set(flags, MKD_FENCEDCODE) && !is_flag_set(flags, MKD_STRICT) ) {
 	first = T(l->text)[l->dle];
 
@@ -208,12 +212,12 @@ checkline(Line *l, mkd_flag_t *flags)
 	    for ( i=l->dle; i<eol; i++ ) {
 		c = T(l->text)[i];
 
-		if ( (c != '~') && (c != '`') && (c != first) )
+		if ( c != first )
 		    break;
 		l->count++;
 	    }
 
-	    if ( l->count > 1 ) {
+	    if ( l->count > 2 ) {
 		l->kind = (first == '`' ? chk_backtick : chk_tilde);
 		l->is_fenced = 1;
 		return;
@@ -1359,7 +1363,7 @@ compile_document(Line *ptr, MMIOT *f)
      * all the headers unique labels
      */
     if ( is_flag_set(&(f->flags), MKD_TOC) && !is_flag_set(&(f->flags), MKD_STRICT) )
-	___mkd_uniquify(&d, T(d));
+	__mkd_decollide(&d);
 
     return T(d);
 }
@@ -1478,6 +1482,14 @@ compile(Line *ptr, int toplevel, MMIOT *f)
 	else if ( ishdr(ptr, &hdr_type, &(f->flags) ) ) {
 	    p = Pp(&d, ptr, HDR);
 	    ptr = headerblock(p, hdr_type);
+	    if ( is_flag_set(&(f->flags), MKD_TOC) ) {
+		char *res = mkd_make_anchor(T(p->text->text), S(p->text->text), f);
+
+		if ( res ) {
+		    Cswrite(&(p->label), res, strlen(res)+1);
+		    free(res);
+		}
+	    }
 	}
 	else {
 	    /* either markup or an html block element

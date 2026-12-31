@@ -9,6 +9,7 @@
 #
 ac_help='--enable-amalloc	Enable memory allocation debugging
 --with-tabstops=N	Set tabstops to N characters (default is 4)
+--with-anchor-length=N	Set maximum (unexpanded) anchor length
 --shared		Build shared libraries (default is static)
 --container		Build inside a container
 --pkg-config		Install pkg-config(1) glue files
@@ -284,6 +285,14 @@ if [ "$GITHUB_CHECKBOX_STYLE" = "entity" ]; then
     AC_DEFINE 'CHECKBOX_AS_INPUT' '0'
 else
     AC_DEFINE 'CHECKBOX_AS_INPUT' '1'
+fi
+
+if [ "$WITH_ANCHOR_LENGTH" ]; then
+    AC_DEFINE 'SANE_ANCHOR_LENGTH' $WITH_ANCHOR_LENGTH
+else
+    # set an entirely arbitrary maximum anchor length if the builder
+    # doesn't define one.
+    AC_DEFINE 'SANE_ANCHOR_LENGTH' 400
 fi
 
 

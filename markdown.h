@@ -100,7 +100,7 @@ typedef struct paragraph {
     struct paragraph *next;	/* next paragraph */
     struct paragraph *down;	/* recompiled contents of this paragraph */
     struct line *text;		/* all the text in this paragraph */
-    char *label;		/* toc label, uniqued */
+    Cstring label;		/* toc label, uniqued */
     char *ident;		/* %id% tag for QUOTE */
     char *lang;			/* lang attribute for CODE */
     enum { WHITESPACE=0, CODE, FENCEDCODE, QUOTE, MARKUP,
@@ -280,7 +280,7 @@ extern void mkd_basename(Document*, char *);
 extern void mkd_add_html5_tags(MMIOT*);
 
 typedef int (*mkd_sta_function_t)(const int,const void*);
-extern void mkd_string_to_anchor(char*,int, mkd_sta_function_t, void*, int, MMIOT *);
+extern char *mkd_make_anchor(char*,int, MMIOT *);
 
 extern Document *mkd_in(FILE *, mkd_flag_t*);
 extern Document *mkd_string(const char*, int, mkd_flag_t*);
@@ -315,7 +315,7 @@ extern int  __mkd_io_strget(struct string_stream *);
 
 /* toc uniquifier
  */
-extern void ___mkd_uniquify(ParagraphRoot *, Paragraph *);
+extern void __mkd_decollide(ParagraphRoot *);
     
 /* utility function to do some operation and exit the current function
  * if it fails

@@ -52,7 +52,7 @@ mkd_toc(Document *p, char **doc)
     for ( tp = p->code; tp ; tp = tp->next ) {
 	if ( tp->typ == SOURCE ) {
 	    for ( srcp = tp->down; srcp; srcp = srcp->next ) {
-		if ( (srcp->typ == HDR) && srcp->label ) {
+		if ( (srcp->typ == HDR) && S(srcp->label) ) {
 
 		    while ( last_hnumber > srcp->hnumber ) {
 			if ( (last_hnumber - srcp->hnumber) > 1 )
@@ -73,11 +73,7 @@ mkd_toc(Document *p, char **doc)
 			    Csprintf(&res, "%*s<li>\n", last_hnumber+1, "");
 			++last_hnumber;
 		    }
-		    Csprintf(&res, "%*s<li><a href=\"#", srcp->hnumber, "");
-		    mkd_string_to_anchor(srcp->label, strlen(srcp->label),
-					 (mkd_sta_function_t)Csputc,
-					 &res,1,p->ctx);
-		    Csprintf(&res, "\">");
+		    Csprintf(&res, "%*s<li><a href=\"#%s\">", srcp->hnumber, "", S(srcp->label) ? T(srcp->label) : "-not defined-");
 		    Csreparse(&res, T(srcp->text->text),
 				    S(srcp->text->text), &islabel);
 		    Csprintf(&res, "</a>");
@@ -102,104 +98,6 @@ mkd_toc(Document *p, char **doc)
     }
     DELETE(res);
     return size;
-}
-
-
-/*
- * rewrite *name so it doesn't collide with any of the header labels
- * in this document.
- */
-static void
-decollide(Paragraph *current, Cstring *name, int suffix)
-{
-    Paragraph *content;
-    int needed, alloc;
-    int seq = 0;
-    char *sufp;
-
-    /* first decollide all the children
-     */
-    for ( content = current; content; content = content->next ) {
-	if ( content->down )
-	    decollide(content->down, name, suffix);
-    }
-
-restart:
-    for ( content = current; content; content = content->next ) {
-	if ( content->typ == HDR && content->text && content->label ) {
-	    if ( strcmp(T(*name), content->label) == 0 ) {
-		/* collision; bump trailing sequence and try again
-		  */
-		alloc = ALLOCATED(*name)-suffix;
-		sufp = T(*name) + suffix;
-		needed = 1+snprintf(sufp, alloc, "_%d", seq);
-		if ( needed > alloc ) {
-		    RESERVE(*name, needed);
-		    snprintf(sufp, needed, "_%d", seq);
-		}
-		++seq;
-		goto restart;
-	    }
-	}
-    }
-    return;
-}
-
-
-/*
- * set up to run decollide on *name
- */
-static char *
-uniquename(ParagraphRoot *pr, Cstring *name)
-{
-    Cstring label;
-    int suffix;
-    char *final;
-
-    suffix = S(*name);
-
-    CREATE(label);
-    RESERVE(label, suffix + 200);
-
-    strcpy(T(label), T(*name));
-    S(label) = S(*name);
-
-    decollide(T(*pr), &label, suffix);
-
-    final = strdup(T(label));
-    DELETE(label);
-
-    return final;
-}
-
-
-/*
- * assign unique names to all of the headers (with MKD_TOC; hand assigned
- * labels aren't examined)
- */
-void
-___mkd_uniquify(ParagraphRoot *pr, Paragraph *pp)
-{
-    Paragraph *content;
-
-
-    if ( !(pr && pp) )
-	return;
-
-    /* unique all the headers at this level */
-    for (content = pp; content; content = content->next) {
-	if ( content->typ == SOURCE )
-	    ___mkd_uniquify(pr, content->down);
-	else if ( content->typ == HDR && T(content->text->text) )
-	    content->label = uniquename(pr, &(content->text->text));
-    }
-
-#if 0
-    /* unique all the children */
-    for (content = pp; content; content = content->next)
-	if ( content->down )
-	    ___mkd_uniquify(pr, content->down);
-#endif
 }
 
 

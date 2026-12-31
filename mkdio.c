@@ -239,6 +239,13 @@ mkd_anchor_format(char *s, int len, int labelformat, mkd_flag_t *flags)
     int h4anchor = !is_flag_set(flags, MKD_URLENCODEDANCHOR);
     static const unsigned char hexchars[] = "0123456789abcdef";
 
+#ifdef SANE_ANCHOR_LENGTH
+    /* trim back stupidly long anchors
+     */
+    if ( len > SANE_ANCHOR_LENGTH )
+	len = SANE_ANCHOR_LENGTH;
+#endif
+
     needed = (labelformat ? (4*len) : len) + 2;	/* +2 for L & \0 */
 
     if ( (res = malloc(needed)) == NULL )
@@ -246,8 +253,8 @@ mkd_anchor_format(char *s, int len, int labelformat, mkd_flag_t *flags)
 
     if ( h4anchor && labelformat && !isalpha(s[0]) )
 	res[out++] = 'L';
-	
-    
+
+
     for ( i=0; i < len ; i++ ) {
 	c = s[i];
 	if ( labelformat ) {
@@ -268,49 +275,46 @@ mkd_anchor_format(char *s, int len, int labelformat, mkd_flag_t *flags)
 	else
 	    res[out++] = c;
     }
-    
+
     res[out++] = 0;
     return res;
 } /* mkd_anchor_format */
 
 
-/* write out a Cstring, mangled into a form suitable for `<a href=` or `<a id=`
- */
-void
-mkd_string_to_anchor(char *s, int len, mkd_sta_function_t outchar,
-				       void *out, int labelformat,
-				       MMIOT *f)
+char *
+mkd_make_anchor(char *s, int len, MMIOT *f)
 {
     char *res;
     char *line;
     int size;
     mkd_flag_t flags;
 
-    int i;
-
     mkd_init_flags(&flags);
     set_mkd_flag(&flags,IS_LABEL);
     size = mkd_line(s, len, &line, &flags);
 
     if ( !line )
-	return;
+	return 0;
 
     if ( f->cb->e_anchor.func )
 	res = (*(f->cb->e_anchor.func))(line, size, f->cb->e_anchor.data);
     else
-	res = mkd_anchor_format(line, size, labelformat, &(f->flags));
+	res = mkd_anchor_format(line, size, 1, &(f->flags));
 
     free(line);
 
-    if ( res ) {
-	for ( i=0; res[i]; i++ )
-	    (*outchar)(res[i], out);
+    if ( res && f->cb->e_anchor.free ) {
+	char *actual_res;
 
-	if ( f->cb->e_anchor.free )
-	    (*f->cb->e_anchor.free)(res, i, f);
-	else
-	    free(res);
+	if ( actual_res = malloc(size+1) ) {
+	    memcpy(actual_res, res, size);
+	    actual_res[size] = 0;
+	}
+	(*f->cb->e_anchor.free)(res, size, f);
+	return actual_res;
     }
+
+    return res;
 }
 
 
@@ -332,7 +336,7 @@ mkd_line(char *bfr, int size, char **res, mkd_flag_t* flags)
 {
     MMIOT f;
     int len;
-    
+
     mkd_parse_line(bfr, size, &f, flags);
 
     if ( len = S(f.out) ) {
