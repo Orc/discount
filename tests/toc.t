@@ -37,7 +37,7 @@ try -fidanchor -fnohtml5anchor '-T -ftoc' 'toc item with non-alpha start' \
 </ul>
 <h1 id="L1-header">1 header</h1>'
 
-try -fidanchor -fhtml5anchor '-T -ftoc' 'toc item with non-alpha start (url encoded)' \
+try -fidanchor -fhtml5anchor '-T -ftoc' 'toc item with non-alpha start (html5 anchor)' \
 '#1 header' \
 '<ul>
  <li><a href="#1-header">1 header</a></li>
@@ -92,7 +92,6 @@ try '-T -ftoc,html5anchor' 'html5 multibyte chars' \
 <h1>It’s an apostrophe</h1>'
 
 summary $0
-
 
 # Check that the uniquifier works
 #
