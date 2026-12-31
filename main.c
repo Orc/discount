@@ -311,8 +311,12 @@ main(int argc, char **argv)
 
     if ( version ) {
 	printf("%s: discount %s", pgm, markdown_version);
-	if ( version == 2 )
+
+	if ( version > 1 ) {
+	    printf(" MAX_ANCHOR_LENGTH=%d", SANE_ANCHOR_LENGTH);
 	    mkd_flags_are(stdout, flags, 0);
+	}
+
 	putchar('\n');
 	exit(0);
     }

@@ -16,8 +16,6 @@ batch() {
 }
 
 
-try_header 'output for $LANG=C vs $LANG=en_US.UTF8'
-
 compare() {
     try_header "$1"
 
